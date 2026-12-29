@@ -1,0 +1,8 @@
+# 文本文件统一换行，二进制文档按二进制处理
+* text=auto
+*.docx binary
+*.xlsx binary
+*.pptx binary
+*.pdf binary
+*.png binary
+*.jpg binary
