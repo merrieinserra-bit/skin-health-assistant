@@ -84,7 +84,7 @@ RAG 知识检索服务（app/rag/）
 │   └── test_api.py             # FastAPI 接口与 SSE 测试
 ├── reports/eval_report.md      # 自动生成的评测报告
 ├── docs/                       # 需求说明书、设计说明书、项目计划、数据来源清单
-├── Dockerfile
+├── Dockerfile                  # web / Chroma 共用镜像（两个容器）
 ├── docker-compose.yml
 ├── .env.example
 ├── requirements.txt
@@ -99,7 +99,7 @@ RAG 知识检索服务（app/rag/）
 
 - Docker Desktop 24+ / Docker Engine 24+
 - Docker Compose v2（`docker compose` 命令可用）
-- 可访问 Docker Hub 拉取 `python:3.11-slim` 与 `chromadb/chroma:0.5.23`
+- 可访问 Docker Hub 拉取基础镜像 `python:3.11-slim`；`web` 与 `chroma` 共用同一镜像，构建时默认使用清华 PyPI 镜像安装依赖，可用 `PIP_INDEX_URL` 构建参数覆盖
 - 默认端口：`8000`（可通过 `.env` 的 `APP_PORT` 修改）
 
 ### 本地 Python 方式
@@ -399,7 +399,7 @@ python scripts/eval_rag.py
 没有。API Key 只通过环境变量 / `.env` 注入；`.gitignore` 与 `.dockerignore` 已忽略 `.env`、日志、索引与提醒记录。提交前可用 `git grep -n "sk-"` 自查。
 
 **Q9：Docker 启动时 `web` 一直重启？**
-查看 `docker compose logs web`；常见原因：网络无法拉取 Chroma 镜像、`data` 目录权限或磁盘空间不足。`scripts/start.sh` 会最多等待 Chroma 60 秒，超时会提示并使用 JSON 回退以保持可演示。
+查看 `docker compose logs web`；常见原因：基础镜像 `python:3.11-slim` 拉取失败、PyPI 访问超时、`data` 目录权限或磁盘空间不足。`web` 与 `chroma` 共用同一镜像，由 `Dockerfile` 从 PyPI 镜像构建（默认清华源，可通过 `docker compose build --build-arg PIP_INDEX_URL=...` 覆盖）。`scripts/start.sh` 会最多等待 Chroma 60 秒，超时会提示并使用 JSON 回退以保持可演示。
 
 **Q10：页面上的复诊提醒真的会发短信或挂号吗？**
 不会。所有号源、排班、复诊提醒均为模拟数据，仅写入 `data/reminders.json` 并在页面提示“模拟提醒”；真实挂号请通过医院官方渠道。

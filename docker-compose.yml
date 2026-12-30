@@ -2,7 +2,11 @@ name: skin-health-assistant
 
 services:
   chroma:
-    image: chromadb/chroma:0.5.23
+    image: skin-health-assistant:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["chroma", "run", "--host", "0.0.0.0", "--port", "8000", "--path", "/chroma/chroma"]
     environment:
       IS_PERSISTENT: "TRUE"
       ANONYMIZED_TELEMETRY: "FALSE"
@@ -10,12 +14,16 @@ services:
       - "8000"
     volumes:
       - chroma_data:/chroma/chroma
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v2/heartbeat', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
     restart: unless-stopped
 
   web:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: skin-health-assistant:local
     ports:
       - "${APP_PORT:-8000}:8000"
     environment:
@@ -43,7 +51,8 @@ services:
       - app_index:/app/data/index
       - app_logs:/app/logs
     depends_on:
-      - chroma
+      chroma:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:
