@@ -10,3 +10,28 @@ desktop.ini
 # 编辑器
 .vscode/
 .idea/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 环境变量与密钥（严禁提交）
+.env
+.env.*
+!.env.example
+
+# 运行时生成
+logs/*
+!logs/.gitkeep
+reports/*
+!reports/.gitkeep
+!reports/eval_report.md
+data/reminders.json
+data/index/
+*.log

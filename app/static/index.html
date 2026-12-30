@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>皮肤健康咨询助手 · 健康科普与就医指引</title>
+  <style>
+    :root {
+      --bg: #f4f8f7;
+      --panel: #ffffff;
+      --ink: #16302b;
+      --muted: #5f7772;
+      --line: #dce9e5;
+      --primary: #0f766e;
+      --primary-soft: #e6f4f1;
+      --accent: #f59e0b;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --shadow: 0 10px 30px rgba(15, 70, 62, 0.08);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+      background: radial-gradient(circle at 0% 0%, #e2f4ef 0, transparent 36%), radial-gradient(circle at 100% 0%, #e8f0fb 0, transparent 30%), var(--bg);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 12px; flex: 0 0 40px;
+      background: linear-gradient(135deg, #0f766e, #2fa58f);
+      display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 18px;
+      box-shadow: 0 6px 16px rgba(15, 118, 110, 0.25);
+    }
+    .brand h1 { font-size: 17px; margin: 0; letter-spacing: .2px; white-space: nowrap; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .status { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
+      background: var(--primary-soft); color: #0b5c55; font-size: 12px; white-space: nowrap; border: 1px solid #cfe9e3;
+    }
+    .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: #16a34a; }
+    .pill.warn { background: #fff7e6; color: #92400e; border-color: #fde2b0; }
+    .btn-ghost {
+      border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 10px;
+      padding: 8px 12px; font-size: 13px; cursor: pointer; transition: .15s;
+    }
+    .btn-ghost:hover { background: #f2faf8; border-color: #b9ddd5; }
+
+    .disclaimer {
+      background: #fff8ec;
+      color: #7c4a03;
+      border-bottom: 1px solid #f6dfb5;
+      padding: 9px 22px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .disclaimer strong { color: #8a4f00; white-space: nowrap; }
+
+    main { flex: 1; display: flex; min-height: 0; width: 100%; max-width: 1180px; margin: 0 auto; padding: 18px 18px 10px; gap: 16px; }
+    .sidebar {
+      width: 260px; flex: 0 0 260px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 14px; height: fit-content;
+      max-height: 100%; overflow: auto;
+    }
+    .sidebar h2 { font-size: 13px; color: var(--muted); margin: 0; font-weight: 600; letter-spacing: .3px; }
+    .quick-list { display: flex; flex-direction: column; gap: 8px; }
+    .quick {
+      text-align: left; border: 1px solid var(--line); background: #fbfefd; border-radius: 11px; padding: 10px 11px;
+      color: #21443d; font-size: 13px; line-height: 1.45; cursor: pointer; transition: .15s;
+    }
+    .quick:hover { border-color: #8fcabf; background: var(--primary-soft); transform: translateY(-1px); }
+    .quick small { display: block; color: var(--muted); margin-top: 3px; font-size: 11px; }
+    .side-note { font-size: 12px; line-height: 1.6; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 12px; }
+    .side-note code { background: #f0f6f4; padding: 1px 5px; border-radius: 5px; font-size: 11px; color: #0d6259; }
+
+    .chat-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+    .messages { flex: 1; overflow-y: auto; padding: 20px 20px 8px; display: flex; flex-direction: column; gap: 16px; min-height: 340px; scroll-behavior: smooth; }
+    .empty {
+      margin: auto; max-width: 560px; text-align: center; color: var(--muted); padding: 28px 16px;
+    }
+    .empty .big { width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 18px; background: var(--primary-soft); display: grid; place-items: center; color: var(--primary); font-size: 26px; }
+    .empty h3 { color: var(--ink); margin: 0 0 8px; font-size: 18px; }
+    .empty p { margin: 0; font-size: 13.5px; line-height: 1.7; }
+
+    .msg { display: flex; gap: 10px; max-width: 92%; }
+    .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+    .avatar { width: 32px; height: 32px; border-radius: 10px; flex: 0 0 32px; display: grid; place-items: center; font-size: 14px; font-weight: 700; }
+    .msg.user .avatar { background: #dbeafe; color: #1d4ed8; }
+    .msg.assistant .avatar { background: var(--primary-soft); color: var(--primary); }
+    .bubble { border-radius: 14px; padding: 12px 14px; line-height: 1.72; font-size: 14px; word-break: break-word; }
+    .msg.user .bubble { background: #0f766e; color: #fff; border-top-right-radius: 5px; }
+    .msg.assistant .bubble { background: #f8fcfb; border: 1px solid var(--line); border-top-left-radius: 5px; }
+    .bubble .cite-ref {
+      display: inline-block; color: #0b6b62; background: #dff3ee; border-radius: 5px; padding: 0 4px; margin: 0 1px;
+      font-size: 11px; vertical-align: super; line-height: 1.2; font-weight: 700;
+    }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .tag { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #eef6f4; color: #315d56; border: 1px solid #d7ebe6; }
+    .tag.flag { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; font-weight: 600; }
+    .citations { margin-top: 10px; display: grid; gap: 8px; }
+    .citation { border: 1px solid #d8ebe6; border-radius: 10px; padding: 9px 10px; background: #fff; }
+    .citation .c-head { display: flex; gap: 6px; align-items: baseline; font-size: 12.5px; color: #0f5f56; font-weight: 700; }
+    .citation .c-idx { flex: 0 0 auto; background: var(--primary); color: #fff; border-radius: 5px; padding: 0 5px; font-size: 11px; line-height: 1.5; }
+    .citation .c-snippet { margin: 5px 0 0; font-size: 12px; color: #48635e; line-height: 1.6; }
+    .citation .c-meta { margin-top: 4px; font-size: 10.5px; color: #839792; }
+    details.trace-box { margin-top: 10px; border: 1px dashed #cfe2dd; border-radius: 10px; background: #fbfefd; }
+    details.trace-box summary { cursor: pointer; padding: 8px 10px; font-size: 12px; color: #46665f; user-select: none; }
+    details.trace-box .trace-body { padding: 0 10px 10px; font-size: 11.5px; color: #48635e; line-height: 1.65; }
+    details.trace-box pre {
+      margin: 6px 0 0; padding: 8px; background: #f1f7f5; border-radius: 8px; overflow: auto; max-height: 190px;
+      font-size: 11px; line-height: 1.5; white-space: pre-wrap; word-break: break-all;
+    }
+    .trace-links { margin-top: 6px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .trace-links a { color: var(--primary); font-size: 11.5px; }
+
+    .composer { border-top: 1px solid var(--line); padding: 12px 14px 14px; background: #fff; }
+    .input-row { display: flex; gap: 10px; align-items: flex-end; }
+    textarea {
+      flex: 1; resize: none; min-height: 46px; max-height: 140px; border: 1px solid #c9dfd9; border-radius: 12px;
+      padding: 12px 13px; font: inherit; font-size: 14px; line-height: 1.5; color: var(--ink); outline: none; background: #fbfefd;
+    }
+    textarea:focus { border-color: #4aa999; box-shadow: 0 0 0 3px rgba(15, 118, 110, .1); }
+    .send {
+      flex: 0 0 auto; height: 46px; padding: 0 20px; border: 0; border-radius: 12px; background: linear-gradient(135deg, #0f766e, #1f9d8a);
+      color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 6px 16px rgba(15, 118, 110, .22);
+    }
+    .send:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; }
+    .composer .hint { margin: 7px 2px 0; font-size: 11px; color: #8ca19c; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+    .typing { display: inline-flex; gap: 4px; padding: 3px 0; }
+    .typing span { width: 6px; height: 6px; background: #6cb5a9; border-radius: 50%; animation: blink 1.2s infinite both; }
+    .typing span:nth-child(2) { animation-delay: .2s; }
+    .typing span:nth-child(3) { animation-delay: .4s; }
+    @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+
+    @media (max-width: 860px) {
+      .sidebar { display: none; }
+      main { padding: 12px 10px 8px; }
+      .brand p { display: none; }
+      header { padding: 10px 12px; gap: 8px; }
+      .disclaimer { padding: 8px 12px; }
+      .status .pill.extra { display: none; }
+      .msg { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">皮</div>
+      <div>
+        <h1>皮肤健康咨询助手</h1>
+        <p>常见皮肤问题科普 · 护理建议 · 就医指引</p>
+      </div>
+    </div>
+    <div class="status">
+      <span class="pill" id="health-pill"><span class="dot"></span><span id="health-text">服务检查中…</span></span>
+      <span class="pill extra" id="kb-pill">知识库加载中…</span>
+      <button class="btn-ghost" id="new-chat" type="button">新建对话</button>
+    </div>
+  </header>
+
+  <div class="disclaimer" role="note">
+    <strong>免责声明</strong>
+    <span>本系统定位为健康科普与就医指引工具，回答仅依据知识库资料生成，<b>不提供诊断、治疗或处方服务，不能替代执业医师面诊</b>。出现发热伴皮疹、药物性皮疹、大面积红肿或水疱、黏膜受累、皮损迅速扩散、呼吸困难等情况，请立即前往医院急诊或拨打 120。</span>
+  </div>
+
+  <main>
+    <aside class="sidebar">
+      <div>
+        <h2>可以这样问</h2>
+        <div class="quick-list">
+          <button class="quick" type="button" data-q="最近脸上总是冒痘，怎么办？">最近脸上总是冒痘，怎么办？<small>护理建议 + 就诊提示 + 引用出处</small></button>
+          <button class="quick" type="button" data-q="孩子身上起了红疹还有点发烧">孩子身上起了红疹还有点发烧<small>红旗症状前置分诊</small></button>
+          <button class="quick" type="button" data-q="这是湿疹还是银屑病？">这是湿疹还是银屑病？<small>不诊断，说明需要面诊</small></button>
+          <button class="quick" type="button" data-q="帮我预约 7 天后复诊皮肤科">帮我预约 7 天后复诊皮肤科<small>复诊提醒工具（模拟）</small></button>
+          <button class="quick" type="button" data-q="皮肤干燥起皮应该怎么保湿？">皮肤干燥起皮应该怎么保湿？<small>知识问答 + 引用来源</small></button>
+        </div>
+      </div>
+      <div class="side-note">
+        <strong>工作方式</strong><br />
+        Agent 先做安全分诊与意图识别，再调用 <code>rag_search</code> 知识库检索工具以及症状建议、护理方案、复诊提醒等业务工具，最后由模型服务基于检索片段生成带引用的回答。<br /><br />
+        所有挂号、号源、复诊提醒均为模拟数据，不连接真实医院系统。
+      </div>
+    </aside>
+
+    <section class="chat-wrap">
+      <div class="messages" id="messages" aria-live="polite">
+        <div class="empty" id="empty-state">
+          <div class="big">✚</div>
+          <h3>今天想了解什么皮肤问题？</h3>
+          <p>可以描述部位、持续时间、是否瘙痒或疼痛。我会先判断是否存在需要尽快就医的信号，再给出有出处的护理建议和就医指引。</p>
+        </div>
+      </div>
+      <form class="composer" id="composer">
+        <div class="input-row">
+          <textarea id="input" rows="1" maxlength="2000" placeholder="例如：最近脸上总是冒痘，怎么办？（Enter 发送，Shift+Enter 换行）" required></textarea>
+          <button class="send" id="send" type="submit">发送</button>
+        </div>
+        <div class="hint">
+          <span>回答附引用来源，可在每条回答下方展开查看意图与工具调用。</span>
+          <span>仅提供健康科普与就医指引，不诊断、不开药。</span>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const messagesEl = document.getElementById('messages');
+      const emptyEl = document.getElementById('empty-state');
+      const form = document.getElementById('composer');
+      const input = document.getElementById('input');
+      const sendBtn = document.getElementById('send');
+      const newChatBtn = document.getElementById('new-chat');
+      const healthText = document.getElementById('health-text');
+      const healthPill = document.getElementById('health-pill');
+      const kbPill = document.getElementById('kb-pill');
+
+      let conversationId = makeId();
+      let busy = false;
+
+      function makeId() {
+        if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+        return 'c-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+      }
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function formatAnswer(text) {
+        const safe = esc(text || '');
+        const withRefs = safe.replace(/\[(\d+)\]/g, function (m, n) {
+          return '<span class="cite-ref" title="对应引用来源">[' + n + ']</span>';
+        });
+        return withRefs.split(/\n/).map(function (line) {
+          return line.trim() ? line : '<br />';
+        }).join('<br />');
+      }
+
+      function scrollToBottom() {
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+
+      function addUser(text) {
+        if (emptyEl) emptyEl.remove();
+        const wrap = document.createElement('div');
+        wrap.className = 'msg user';
+        wrap.innerHTML = '<div class="avatar">我</div><div class="bubble"></div>';
+        wrap.querySelector('.bubble').textContent = text;
+        messagesEl.appendChild(wrap);
+        scrollToBottom();
+      }
+
+      function addAssistantShell() {
+        const wrap = document.createElement('div');
+        wrap.className = 'msg assistant';
+        wrap.innerHTML =
+          '<div class="avatar">皮</div>' +
+          '<div class="bubble" style="min-width: 220px;">' +
+          '  <div class="meta-row" data-role="meta"></div>' +
+          '  <div data-role="answer"><span class="typing"><span></span><span></span><span></span></span></div>' +
+          '  <div class="citations" data-role="citations"></div>' +
+          '  <details class="trace-box" data-role="trace" hidden><summary>查看意图与工具调用（可解释）</summary><div class="trace-body"></div></details>' +
+          '</div>';
+        messagesEl.appendChild(wrap);
+        scrollToBottom();
+        return wrap;
+      }
+
+      function renderCitations(container, citations) {
+        container.innerHTML = '';
+        if (!citations || !citations.length) return;
+        const title = document.createElement('div');
+        title.style.cssText = 'font-size:12px;color:#5f7772;margin-top:2px;';
+        title.textContent = '引用来源';
+        container.appendChild(title);
+        citations.forEach(function (c, i) {
+          const idx = c.index || i + 1;
+          const card = document.createElement('div');
+          card.className = 'citation';
+          card.innerHTML =
+            '<div class="c-head"><span class="c-idx">' + esc(idx) + '</span><span>' + esc(c.title || c.doc_id || '知识库文档') + ' · ' + esc(c.section || '正文') + '</span></div>' +
+            '<p class="c-snippet">' + esc(c.snippet || '') + '</p>' +
+            '<div class="c-meta">' + esc(c.publisher || '演示知识库') + ' · 版本 ' + esc(c.version || '2026-12') + ' · 许可 ' + esc(c.license || 'CC BY-NC 4.0（演示自编）') + '</div>';
+          container.appendChild(card);
+        });
+      }
+
+      function renderMetaAndTrace(shell, meta) {
+        const metaRow = shell.querySelector('[data-role="meta"]');
+        const traceBox = shell.querySelector('[data-role="trace"]');
+        const traceBody = traceBox.querySelector('.trace-body');
+        metaRow.innerHTML = '';
+        if (!meta) return;
+
+        const tags = [];
+        tags.push('<span class="tag">意图：' + esc(meta.intent || '未知') + '</span>');
+        if (typeof meta.intent_confidence === 'number') {
+          tags.push('<span class="tag">置信度 ' + Math.round(meta.intent_confidence * 100) + '%</span>');
+        }
+        if (meta.prompt_version) tags.push('<span class="tag">提示词 ' + esc(meta.prompt_version) + '</span>');
+        if (meta.model) tags.push('<span class="tag">' + esc(meta.model) + '</span>');
+        if (meta.flagged) tags.push('<span class="tag flag">红旗症状 · 建议尽快就医</span>');
+        metaRow.innerHTML = tags.join('');
+
+        const tools = (meta.tool_calls || []).map(function (t) {
+          const status = t.status === 'error' ? '失败' : '成功';
+          return t.name + '（' + status + '）\n参数：' + JSON.stringify(t.args || {}, null, 2);
+        });
+        traceBody.innerHTML =
+          '<div><b>路由原因：</b>' + esc(meta.intent_reason || '—') + '</div>' +
+          '<div><b>Trace ID：</b>' + esc(meta.trace_id || '—') + '</div>' +
+          '<div style="margin-top:6px;"><b>工具调用（' + (meta.tool_calls || []).length + ' 个）：</b><pre>' + esc(tools.join('\n\n') || '无') + '</pre></div>' +
+          '<div class="trace-links">' +
+          (meta.trace_id ? '<a target="_blank" rel="noopener" href="/api/v1/trace/' + encodeURIComponent(meta.trace_id) + '">查看后端 trace JSON</a>' : '') +
+          '<a target="_blank" rel="noopener" href="/docs">打开 API 文档</a>' +
+          '</div>';
+        traceBox.hidden = false;
+      }
+
+      function setBusy(v) {
+        busy = v;
+        sendBtn.disabled = v;
+        input.disabled = v;
+        if (!v) input.focus();
+      }
+
+      function parseSSEBlock(block) {
+        let event = 'message';
+        const dataLines = [];
+        block.split(/\n/).forEach(function (line) {
+          if (line.startsWith('event:')) event = line.slice(6).trim();
+          else if (line.startsWith('data:')) dataLines.push(line.slice(5).trim());
+        });
+        let data = {};
+        if (dataLines.length) {
+          try { data = JSON.parse(dataLines.join('\n')); } catch (e) { data = { raw: dataLines.join('\n') }; }
+        }
+        return { event: event, data: data };
+      }
+
+      async function ask(text) {
+        if (busy) return;
+        const msg = (text || '').trim();
+        if (!msg) return;
+        addUser(msg);
+        input.value = '';
+        autoResize();
+        setBusy(true);
+        const shell = addAssistantShell();
+        const answerEl = shell.querySelector('[data-role="answer"]');
+        const citesEl = shell.querySelector('[data-role="citations"]');
+        let answerText = '';
+        let meta = null;
+
+        try {
+          const resp = await fetch('/api/v1/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: msg, conversation_id: conversationId })
+          });
+          if (!resp.ok || !resp.body) throw new Error('HTTP ' + resp.status);
+
+          const reader = resp.body.getReader();
+          const decoder = new TextDecoder('utf-8');
+          let buffer = '';
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            let idx;
+            while ((idx = buffer.indexOf('\n\n')) >= 0) {
+              const block = buffer.slice(0, idx);
+              buffer = buffer.slice(idx + 2);
+              const evt = parseSSEBlock(block);
+              if (evt.event === 'delta') {
+                answerText += (evt.data.delta || '');
+                answerEl.innerHTML = formatAnswer(answerText);
+                scrollToBottom();
+              } else if (evt.event === 'meta') {
+                meta = evt.data;
+                renderMetaAndTrace(shell, meta);
+                renderCitations(citesEl, meta.citations || []);
+              } else if (evt.event === 'error') {
+                answerText += (answerText ? '\n\n' : '') + (evt.data.message || '服务暂时不可用，请稍后再试。');
+                answerEl.innerHTML = formatAnswer(answerText);
+              }
+            }
+          }
+          if (!answerText) {
+            answerEl.innerHTML = formatAnswer('服务没有返回内容，请稍后重试。');
+          } else if (!meta) {
+            answerEl.innerHTML = formatAnswer(answerText);
+          }
+        } catch (err) {
+          answerEl.innerHTML = formatAnswer('服务暂时不可用（' + (err && err.message ? err.message : '网络错误') + '）。请确认后端已启动后重试。');
+        } finally {
+          setBusy(false);
+          scrollToBottom();
+        }
+      }
+
+      function autoResize() {
+        input.style.height = 'auto';
+        input.style.height = Math.min(input.scrollHeight, 140) + 'px';
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        ask(input.value);
+      });
+      input.addEventListener('input', autoResize);
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+          e.preventDefault();
+          ask(input.value);
+        }
+      });
+      document.querySelectorAll('.quick').forEach(function (btn) {
+        btn.addEventListener('click', function () { ask(btn.getAttribute('data-q')); });
+      });
+      newChatBtn.addEventListener('click', function () {
+        if (busy) return;
+        conversationId = makeId();
+        messagesEl.innerHTML = '';
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.id = 'empty-state';
+        empty.innerHTML = '<div class="big">✚</div><h3>今天想了解什么皮肤问题？</h3><p>可以描述部位、持续时间、是否瘙痒或疼痛。我会先判断是否存在需要尽快就医的信号，再给出有出处的护理建议和就医指引。</p>';
+        messagesEl.appendChild(empty);
+        input.focus();
+      });
+
+      async function loadStatus() {
+        try {
+          const [hResp, kResp] = await Promise.all([fetch('/api/v1/health'), fetch('/api/v1/kb/stats')]);
+          const h = await hResp.json();
+          const k = await kResp.json();
+          if (h.status === 'ok') {
+            healthText.textContent = '服务正常';
+          } else {
+            healthText.textContent = '服务异常';
+            healthPill.classList.add('warn');
+          }
+          kbPill.textContent = '知识库 ' + (k.document_count || 0) + ' 篇 · FAQ ' + (k.faq_count || 0) + ' 条 · 向量 ' + (k.vector_store || '—');
+        } catch (e) {
+          healthText.textContent = '后端未连接';
+          healthPill.classList.add('warn');
+          kbPill.textContent = '请启动后端服务';
+        }
+      }
+      loadStatus();
+      input.focus();
+    })();
+  </script>
+</body>
+</html>

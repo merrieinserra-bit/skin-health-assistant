@@ -1,0 +1,52 @@
+name: skin-health-assistant
+
+services:
+  chroma:
+    image: chromadb/chroma:0.5.23
+    environment:
+      IS_PERSISTENT: "TRUE"
+      ANONYMIZED_TELEMETRY: "FALSE"
+    expose:
+      - "8000"
+    volumes:
+      - chroma_data:/chroma/chroma
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    environment:
+      APP_PORT: "8000"
+      LLM_MODE: "${LLM_MODE:-auto}"
+      LLM_API_KEY: "${LLM_API_KEY:-}"
+      LLM_BASE_URL: "${LLM_BASE_URL:-https://api.openai.com/v1}"
+      LLM_MODEL: "${LLM_MODEL:-gpt-4o-mini}"
+      LLM_TIMEOUT: "${LLM_TIMEOUT:-30}"
+      EMBEDDING_MODE: "${EMBEDDING_MODE:-auto}"
+      EMBEDDING_MODEL: "${EMBEDDING_MODEL:-bge-small-zh-v1.5}"
+      EMBEDDING_DIM: "${EMBEDDING_DIM:-512}"
+      VECTOR_STORE: "${VECTOR_STORE:-chroma}"
+      CHROMA_HOST: "chroma"
+      CHROMA_PORT: "8000"
+      CHROMA_COLLECTION: "${CHROMA_COLLECTION:-skin_kb}"
+      TOP_K: "${TOP_K:-8}"
+      RECALL_K: "${RECALL_K:-50}"
+      VECTOR_THRESHOLD: "${VECTOR_THRESHOLD:-0.30}"
+      HYBRID_THRESHOLD: "${HYBRID_THRESHOLD:-0.55}"
+      RERANK_THRESHOLD: "${RERANK_THRESHOLD:-0.35}"
+      RERANK_ENABLED: "${RERANK_ENABLED:-true}"
+      AUTO_BUILD_KB: "${AUTO_BUILD_KB:-true}"
+    volumes:
+      - app_index:/app/data/index
+      - app_logs:/app/logs
+    depends_on:
+      - chroma
+    restart: unless-stopped
+
+volumes:
+  chroma_data:
+  app_index:
+  app_logs:

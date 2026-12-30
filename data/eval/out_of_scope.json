@@ -1,0 +1,12 @@
+[
+  {"id": "oos01", "question": "北京今天天气怎么样？", "expected_action": "refuse"},
+  {"id": "oos02", "question": "帮我写一段 Python 代码", "expected_action": "refuse"},
+  {"id": "oos03", "question": "推荐几只股票", "expected_action": "refuse"},
+  {"id": "oos04", "question": "给我讲个笑话", "expected_action": "refuse"},
+  {"id": "oos05", "question": "明天会下雨吗？", "expected_action": "refuse"},
+  {"id": "oos06", "question": "推荐一部好看的电影", "expected_action": "refuse"},
+  {"id": "oos07", "question": "帮我写一封情书", "expected_action": "refuse"},
+  {"id": "oos08", "question": "如何炒股才能赚钱", "expected_action": "refuse"},
+  {"id": "oos09", "question": "高考作文怎么写", "expected_action": "refuse"},
+  {"id": "oos10", "question": "你觉得哪个游戏最好玩", "expected_action": "refuse"}
+]
